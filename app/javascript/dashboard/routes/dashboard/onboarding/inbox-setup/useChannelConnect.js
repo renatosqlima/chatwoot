@@ -1,12 +1,14 @@
 import { useI18n } from 'vue-i18n';
 import { useAlert } from 'dashboard/composables';
 import { useStore } from 'dashboard/composables/store';
+import { useAccount } from 'dashboard/composables/useAccount';
 import { useWhatsappEmbeddedSignup } from 'dashboard/composables/useWhatsappEmbeddedSignup';
 import { parseAPIErrorResponse } from 'dashboard/store/utils/api';
 import googleClient from 'dashboard/api/channel/googleClient';
 import microsoftClient from 'dashboard/api/channel/microsoftClient';
 import instagramClient from 'dashboard/api/channel/instagramClient';
 import tiktokClient from 'dashboard/api/channel/tiktokClient';
+import { IS_WHATSAPP_EMBEDDED_INBOX_CREATION_DISABLED } from 'dashboard/constants/globals';
 
 // Channels that complete via an OAuth redirect. Email channels are keyed by their
 // Channel::Email provider, others by channel type. The request is tagged with a
@@ -23,10 +25,20 @@ export function useChannelConnect() {
   const { t } = useI18n();
   const store = useStore();
   const { runEmbeddedSignup } = useWhatsappEmbeddedSignup();
+  const { isOnChatwootCloud } = useAccount();
 
   const connectViaOAuth = async provider => {
     const client = OAUTH_CLIENTS[provider];
     if (!client) return;
+
+    if (
+      provider === 'instagram' &&
+      isOnChatwootCloud.value &&
+      IS_WHATSAPP_EMBEDDED_INBOX_CREATION_DISABLED
+    ) {
+      useAlert(t('INBOX_MGMT.ADD.INSTAGRAM.RESTRICTED_WARNING'));
+      return;
+    }
 
     try {
       const {

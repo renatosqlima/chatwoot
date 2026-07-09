@@ -78,8 +78,10 @@ export default {
   },
 };
 export const DEFAULT_REDIRECT_URL = '/app/';
+export const META_RESTRICTION_STATUS_URL =
+  'https://status.chatwoot.com/incident/948346';
 
-// Temporarily disables Instagram and WhatsApp inbox creation
-// (WhatsApp embedded signup popup, Instagram OAuth, WhatsApp Call).
+// Temporarily disables WhatsApp embedded signup and related Meta connection
+// flows while the platform restriction is active.
 // Flip to false when the channels are brought back.
-export const IS_INSTAGRAM_WHATSAPP_INBOX_CREATION_DISABLED = true;
+export const IS_WHATSAPP_EMBEDDED_INBOX_CREATION_DISABLED = true;
